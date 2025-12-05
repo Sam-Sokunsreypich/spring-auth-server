@@ -1,0 +1,61 @@
+package kh.edu.istad.springauthserver.domain;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.security.core.GrantedAuthority;
+
+import java.time.LocalDate;
+import java.util.List;
+
+
+
+@Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "users")
+public class User {
+
+        @Id
+        @GeneratedValue(strategy = GenerationType.AUTO)
+        private String id;
+
+        private String uuid;
+
+        private String username;
+        private String email;
+        private String password;
+
+        private String familyName;
+        private String givenName;
+        private String phoneNumber;
+        private String gender;
+        private LocalDate dob;
+
+        private String profileImage;
+        private String coverImage;
+
+        private Boolean accountNonExpired = true;
+        private Boolean accountNonLocked = true;
+        private Boolean credentialsNonExpired = true;
+
+        @Column(name = "enabled")
+        private Boolean isEnabled = true;
+
+        private Boolean emailVerified = false;
+
+        @ManyToMany(fetch = FetchType.EAGER)
+        @JoinTable(
+                name = "user_roles",
+                joinColumns = @JoinColumn(name = "user_id"),
+                inverseJoinColumns = @JoinColumn(name = "role_id")
+        )
+        private List<Role> roles;
+}
+
+

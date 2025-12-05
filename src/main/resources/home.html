@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Home - My App</title>
+
+    <!-- Tailwind via CDN for quick demo (replace with compiled CSS in production) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- small inline styles to limit content width on large screens -->
+    <style>
+        /* optional container width */
+        .max-w-9xl { max-width: 1400px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen">
+
+<!-- NAVBAR -->
+<header class="bg-white border-b">
+    <div class="mx-auto max-w-9xl px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+            <div class="flex items-center gap-4">
+                <a th:href="@{/}" class="flex items-center gap-2">
+                    <span class="h-8 w-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold">M</span>
+                    <span class="font-semibold text-lg">MyApp</span>
+                </a>
+                <nav class="hidden md:flex items-center gap-2 ml-6">
+                    <a th:href="@{/home}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">Home</a>
+                    <a th:href="@{/dashboard}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">Dashboard</a>
+                    <a th:href="@{/docs}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-100">Docs</a>
+                </nav>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Search (optional) -->
+                <div class="hidden sm:block">
+                    <label class="relative block">
+                        <span class="sr-only">Search</span>
+                        <input
+                                class="placeholder:italic placeholder:text-slate-400 block bg-white w-full border border-slate-200 rounded-md py-2 pl-3 pr-3 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                placeholder="Search..."
+                                type="text" name="search" />
+                    </label>
+                </div>
+
+                <!-- User / Auth -->
+                <div class="flex items-center gap-3">
+                    <div th:if="${#authentication?.authenticated}">
+                        <a th:href="@{/profile}" class="flex items-center gap-2">
+                            <img th:src="${user.profileImage != null ? user.profileImage : '/images/default-avatar.png'}"
+                                 alt="avatar"
+                                 class="h-9 w-9 rounded-full object-cover border" />
+                            <div class="hidden sm:flex flex-col text-sm leading-tight">
+                                <span th:text="${user.givenName != null ? user.givenName + ' ' + user.familyName : user.username}">John Doe</span>
+                                <span class="text-xs text-gray-500" th:text="${user.email}">john@example.com</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div th:if="${!#authentication?.authenticated}">
+                        <a th:href="@{/login}" class="px-3 py-2 bg-indigo-600 text-white rounded-md text-sm">Sign in</a>
+                    </div>
+
+                    <!-- Logout -->
+                    <form th:if="${#authentication?.authenticated}" th:action="@{/logout}" method="post" class="inline">
+                        <button type="submit" class="px-3 py-2 rounded-md bg-gray-100 hover:bg-gray-200 text-sm">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- MAIN -->
+<main class="mx-auto max-w-9xl px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+        <!-- LEFT: Sidebar / Profile card -->
+        <aside class="lg:col-span-1">
+            <div class="bg-white border rounded-lg p-4 shadow-sm">
+                <div class="flex items-center gap-4">
+                    <img th:src="${user.profileImage != null ? user.profileImage : '/images/default-avatar.png'}" alt="avatar"
+                         class="h-16 w-16 rounded-full object-cover border" />
+                    <div>
+                        <h2 class="text-lg font-semibold" th:text="${user.givenName != null ? user.givenName + ' ' + user.familyName : user.username}">John Doe</h2>
+                        <p class="text-sm text-gray-500" th:text="${user.email}">john@example.com</p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <dl class="grid grid-cols-2 gap-2 text-sm text-gray-600">
+                        <div>
+                            <dt class="font-medium">Role</dt>
+                            <dd th:text="${#lists.isEmpty(user.roles) ? 'User' : user.roles.get(0).name}">ROLE_USER</dd>
+                        </div>
+                        <div>
+                            <dt class="font-medium">Member since</dt>
+                            <dd th:text="${#dates.format(user.dob, 'yyyy') ?: '—'}">2023</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="mt-4">
+                    <a th:href="@{/profile/edit}" class="block text-center px-3 py-2 bg-indigo-600 text-white rounded-md text-sm">Edit Profile</a>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <nav class="bg-white border rounded-lg p-2 space-y-1">
+                    <a th:href="@{/projects}" class="block px-3 py-2 rounded hover:bg-gray-50">Projects</a>
+                    <a th:href="@{/tasks}" class="block px-3 py-2 rounded hover:bg-gray-50">Tasks</a>
+                    <a th:href="@{/settings}" class="block px-3 py-2 rounded hover:bg-gray-50">Settings</a>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- RIGHT: Content -->
+        <section class="lg:col-span-3 space-y-6">
+            <!-- Hero / Welcome -->
+            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg p-6 shadow">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold">Welcome back, <span th:text="${user.givenName ?: user.username}">John</span> 👋</h1>
+                        <p class="mt-1 text-indigo-100">Here's what's happening with your account today.</p>
+                    </div>
+                    <div class="hidden sm:block">
+                        <a th:href="@{/new}" class="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 rounded-md">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            New
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white border rounded-lg p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm text-gray-500">Active Projects</div>
+                            <div class="text-2xl font-semibold" th:text="${stats.projects}">3</div>
+                        </div>
+                        <div class="text-indigo-600 bg-indigo-50 p-2 rounded-full">
+                            <!-- icon -->
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border rounded-lg p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm text-gray-500">Open Tasks</div>
+                            <div class="text-2xl font-semibold" th:text="${stats.openTasks}">12</div>
+                        </div>
+                        <div class="text-green-600 bg-green-50 p-2 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border rounded-lg p-4 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-sm text-gray-500">Notifications</div>
+                            <div class="text-2xl font-semibold" th:text="${stats.notifications}">5</div>
+                        </div>
+                        <div class="text-yellow-600 bg-yellow-50 p-2 rounded-full">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent items / cards list -->
+            <div class="bg-white border rounded-lg p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold">Recent Tasks</h3>
+                    <a th:href="@{/tasks}" class="text-sm text-indigo-600 hover:underline">View all</a>
+                </div>
+
+                <ul class="divide-y">
+                    <li th:each="task : ${tasks}" class="py-3 flex items-start justify-between">
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <div class="h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold" th:text="${task.priority}">H</div>
+                                <div>
+                                    <div class="font-medium" th:text="${task.title}">Task title</div>
+                                    <div class="text-sm text-gray-500" th:text="${task.description}">Short description...</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            <div th:text="${#dates.format(task.dueDate, 'MMM dd')}">Dec 01</div>
+                        </div>
+                    </li>
+
+                    <!-- fallback when no tasks -->
+                    <li th:if="${#lists.isEmpty(tasks)}" class="py-6 text-center text-sm text-gray-500">
+                        No recent tasks. <a th:href="@{/tasks/new}" class="text-indigo-600 hover:underline">Create one</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Footer / quick links -->
+            <div class="flex items-center justify-between text-sm text-gray-500">
+                <div>© <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> MyApp</div>
+                <div class="flex gap-4">
+                    <a th:href="@{/help}" class="hover:underline">Help</a>
+                    <a th:href="@{/privacy}" class="hover:underline">Privacy</a>
+                    <a th:href="@{/terms}" class="hover:underline">Terms</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+</body>
+</html>
